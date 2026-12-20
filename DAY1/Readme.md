@@ -206,3 +206,94 @@ $$I_d = -v_n(x) \cdot Q_i(x) \cdot W$$
   Rearranging variables to prepare for integration along the channel length $L$:
   $$I_d \, dx = \mu_n C_{ox} W \Big(\big[V_{gs} - V(x)\big] - V_t\Big) dV$$
 
+### 🔹 Lecture 3: Drain Current ($I_d$) Equation in the Resistive Region
+
+#### 1. Integrating Along the Channel
+Integrating both sides of the differential current equation from Source ($x = 0, V = 0$) to Drain ($x = L, V = V_{ds}$):
+
+$$\int_{0}^{L} I_d \, dx = \int_{0}^{V_{ds}} \mu_n C_{ox} W \Big([V_{gs} - V] - V_t\Big) \, dV$$
+
+$$I_d \cdot L = \mu_n C_{ox} W \left[ (V_{gs} - V_t)V - \frac{V^2}{2} \right]_{0}^{V_{ds}}$$
+
+Dividing by the effective channel length $L$ gives the **NMOS drain current equation in the resistive (linear/triode) region**:
+
+$$I_d = \mu_n C_{ox} \left(\frac{W}{L}\right) \left[ (V_{gs} - V_t)V_{ds} - \frac{V_{ds}^2}{2} \right]$$
+
+#### 2. Transconductance Parameters ($k_n'$ and $k_n$)
+To simplify the equation, we define two standard device parameters:
+* **Process Transconductance Parameter ($k_n'$):**
+  $$k_n' = \mu_n C_{ox}$$
+* **Gain Factor ($k_n$):**
+  $$k_n = k_n' \left(\frac{W}{L}\right) = \mu_n C_{ox} \left(\frac{W}{L}\right)$$
+
+Substituting these into the drain current equation:
+
+$$I_d = k_n' \left(\frac{W}{L}\right) \left[ (V_{gs} - V_t)V_{ds} - \frac{V_{ds}^2}{2} \right] = k_n \left[ (V_{gs} - V_t)V_{ds} - \frac{V_{ds}^2}{2} \right]$$
+
+#### 3. Numerical Example & Linear Approximation (Small $V_{ds}$)
+Using our earlier operating point (**$V_{gs} = 1\text{ V}$**, **$V_{ds} = 0.05\text{ V}$**, **$V_t = 0.45\text{ V}$**):
+
+$$I_d = k_n \left[ (1 - 0.45)(0.05) - \frac{(0.05)^2}{2} \right]$$
+
+$$I_d = k_n \big[ 0.0275 - 0.00125 \big] = 0.02625\,k_n$$
+
+* **Small-$V_{ds}$ Approximation:**
+  * Because $V_{ds} = 0.05\text{ V}$ is very small, the quadratic term $\frac{V_{ds}^2}{2} = 0.00125 \approx 0$ can be neglected compared to $(V_{gs} - V_t)V_{ds} = 0.0275$.
+  * Thus, $I_d \approx 0.0275\,k_n$, which simplifies to the **linear/resistive region approximation**:
+    $$I_d \approx k_n (V_{gs} - V_t) V_{ds}$$
+  * **Key Takeaway:** For small $V_{ds}$, $I_d$ is a **linear function of $V_{ds}$**, meaning the NMOS behaves like a voltage-controlled resistor with resistance $R_{on} = \frac{1}{k_n(V_{gs} - V_t)}$.
+
+### 🔹 Lecture 4: SPICE Sweeps & Motivation for Saturation Analysis
+
+#### 1. Characterizing $I_d$ Across $V_{gs}$ and $V_{ds}$
+* In SPICE simulations, we characterize an NMOS device by sweeping **$V_{gs}$** across multiple discrete bias values (e.g., **$V_{gs} = 0.5\text{ V}, 1.0\text{ V}, 1.5\text{ V}, 2.0\text{ V}, 2.5\text{ V}$**) and, for each $V_{gs}$, sweeping **$V_{ds}$** (e.g., from **$0\text{ V}$ to $2.05\text{ V}$**).
+* Given $V_t = 0.45\text{ V}$, the corresponding overdrive voltages $(V_{gs} - V_t)$ are **$0.05\text{ V}, 0.55\text{ V}, 1.05\text{ V}, 1.55\text{ V}, 2.05\text{ V}$**.
+* **Key Question:** The linear equation $I_d = k_n (V_{gs} - V_t) V_{ds}$ only holds when $V_{ds} \ll (V_{gs} - V_t)$. How does $I_d$ behave when $V_{ds}$ increases up to and beyond $(V_{gs} - V_t)$?
+
+---
+
+### 🔹 Lecture 5: Pinch-Off Region Condition
+
+#### 1. Channel Voltage ($V_{gs} - V_{ds}$) Sweep Analysis
+Keeping **$V_{gs} = 1\text{ V}$** and **$V_t = 0.45\text{ V}$** constant while sweeping **$V_{ds}$** from $0.05\text{ V}$ to $0.95\text{ V}$ shows how the local gate-to-channel voltage at the drain end ($V_{gd} = V_{gs} - V_{ds}$) drops below $V_t$:
+
+| $V_{gs}$ (V) | $V_{ds}$ (V) | Drain-End Channel Voltage ($V_{gs} - V_{ds}$) | Comparison with $V_t$ ($0.45\text{ V}$) | Channel State Near Drain |
+| :---: | :---: | :---: | :---: | :--- |
+| $1$ | $0.05$ | $0.95\text{ V}$ | $> V_t$ | Continuous conducting channel (Resistive region) |
+| $1$ | $0.15$ | $0.85\text{ V}$ | $> V_t$ | Channel begins tapering near Drain |
+| $1$ | $0.25$ | $0.75\text{ V}$ | $> V_t$ | Channel tapers further near Drain |
+| $1$ | $0.35$ | $0.65\text{ V}$ | $> V_t$ | Channel tapers further near Drain |
+| $1$ | $0.45$ | $0.55\text{ V}$ | $> V_t$ | Channel still present across entire length |
+| **$1$** | **$0.55$** | **$0.45\text{ V}$** | **$= V_t$** | **Pinch-off begins** (channel disappears right at the Drain edge) |
+| $1$ | $0.65$ | $0.35\text{ V}$ | $< V_t$ | **Pinched-off** (no inversion channel near Drain) |
+| $1$ | $0.75$ | $0.25\text{ V}$ | $< V_t$ | Pinched-off (pinch-off point shifts slightly toward Source) |
+| $1$ | $0.85$ | $0.15\text{ V}$ | $< V_t$ | Pinched-off |
+| $1$ | $0.95$ | $0.05\text{ V}$ | $< V_t$ | Pinched-off |
+
+#### 2. Pinch-Off Condition
+* **Source End ($x = 0$):** Potential is $V(0) = 0\text{ V}$, so gate-to-channel voltage remains $V_{gs} - 0 = 1\text{ V} > V_t$ (strong inversion is maintained).
+* **Drain End ($x = L$):** When $V_{ds}$ increases such that **$V_{gs} - V_{ds} \leq V_t$** (equivalently, **$V_{ds} \geq V_{gs} - V_t$**), strong inversion can no longer be sustained at the drain end, and the inversion channel disappears near the drain.
+* **Pinch-Off Condition:**
+  $$V_{gs} - V_{ds} \leq V_t \quad \Longleftrightarrow \quad V_{ds} \geq V_{gs} - V_t$$
+
+---
+
+### 🔹 Lecture 6: Drain Current ($I_d$) Equation in Saturation & Channel Length Modulation
+
+#### 1. Ideal Saturation Drain Current Equation
+At the onset of pinch-off, the effective voltage across the conducting portion of the channel is clamped at **$V_{ds,\text{sat}} = V_{gs} - V_t$**. Substituting $V_{ds} = V_{gs} - V_t$ into the resistive drain current equation:
+
+$$I_d = k_n \left[ (V_{gs} - V_t)(V_{gs} - V_t) - \frac{(V_{gs} - V_t)^2}{2} \right]$$
+
+$$I_d = \frac{k_n}{2} (V_{gs} - V_t)^2 = \frac{k_n'}{2} \left(\frac{W}{L}\right) (V_{gs} - V_t)^2 = \frac{\mu_n C_{ox}}{2} \left(\frac{W}{L}\right) (V_{gs} - V_t)^2$$
+
+* **Key Observation:** In the ideal first-order model, $I_d$ is **no longer a linear function of $V_{ds}$**—it appears constant and independent of $V_{ds}$ (depending quadratically only on $V_{gs} - V_t$).
+
+#### 2. Channel Length Modulation ($\lambda$)
+* In real short-channel devices (such as **Sky130**), $I_d$ still exhibits a slight upward slope with increasing $V_{ds}$ in saturation.
+* **Physical Cause:** As $V_{ds}$ increases beyond $V_{gs} - V_t$, the **depletion region width at the drain widens**, reducing the **effective channel length ($L_{\text{eff}}$)**. Since $I_d \propto \frac{1}{L_{\text{eff}}}$, $I_d$ increases slightly with $V_{ds}$.
+* **Complete Saturation Equation (with Channel Length Modulation):**
+  $$I_d = \frac{k_n'}{2} \left(\frac{W}{L}\right) (V_{gs} - V_t)^2 (1 + \lambda V_{ds})$$
+  Where **$\lambda$** is the **channel length modulation parameter** (Unit: $\text{V}^{-1}$).
+
+
