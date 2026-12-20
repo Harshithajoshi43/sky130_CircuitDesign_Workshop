@@ -326,7 +326,7 @@ To simulate an NMOS transistor and generate its \(I_d\) vs. \(V_{ds}\) character
 ```
 
 ---
-<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/a3ba71c2-e7e6-43d1-80e8-27eadd2dc801" />
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/c7f98b8e-1f5e-4f96-a154-c77c8f80a2d1" />
 
 ### 🔹 Lecture 2: Circuit Description in SPICE Syntax
 
@@ -373,3 +373,62 @@ Vin in 0 2.5
   * **`Vdd vdd 0 2.5`:** DC voltage source named `Vdd` with positive terminal at **`vdd`**, negative terminal at ground (**`0`** / `Vss`), and value **$2.5\text{ V}$**.
   * **`Vin in 0 2.5`:** DC voltage source named `Vin` with positive terminal at **`in`**, negative terminal at ground (**`0`** / `Vss`), and value **$2.5\text{ V}$**.
 <img width="1291" height="484" alt="image" src="https://github.com/user-attachments/assets/5a4c4c28-0444-4573-b0b1-9c7756429779" />
+
+---
+
+### Day 1 Lab: Simulating Sky130 NMOS $I_d$ vs. $V_{ds}$ Characteristics
+
+#### 1. Objective
+Simulate and plot the drain current ($I_d$) versus drain-to-source voltage ($V_{ds}$) output characteristics of a **Sky130 1.8V NMOS (`sky130_fd_pr__nfet_01v8`)** device across multiple gate-to-source voltages ($V_{gs}$) using **Ngspice**.
+
+#### 2. SPICE Netlist (`day1_nfet_idvds_L2_W5.spice`)
+```spice
+*Model Description
+.param temp=27
+
+*Including sky130 library files
+.lib "sky130_fd_pr/models/sky130.lib.spice" tt
+
+*Netlist Description
+XM1 Vdd n1 0 0 sky130_fd_pr__nfet_01v8 w=5 l=2
+R1 n1 in 55
+Vdd vdd 0 1.8V
+Vin in 0 1.8V
+
+*simulation commands
+.op
+.dc Vdd 0 1.8 0.1 Vin 0 1.8 0.2
+
+.control
+run
+display
+setplot dc1
+.endc
+
+.end
+```
+
+#### 3. Key Netlist Details
+* **Temperature & Corner:** Simulated at room temperature (`.param temp=27`) using the Typical-Typical (`tt`) Sky130 device corner.
+* **Sky130 Subcircuit Instantiation (`XM1`):** Because Sky130 transistors are wrapped inside subcircuit models in the PDK, the instance starts with **`X`** (`XM1`) and instantiates `sky130_fd_pr__nfet_01v8` with width **$W = 5\ \mu\text{m}$** and length **$L = 2\ \mu\text{m}$**.
+* **Nested DC Sweep (`.dc Vdd 0 1.8 0.1 Vin 0 1.8 0.2`):**
+  * **Inner sweep (`Vdd`):** Sweeps $V_{ds}$ from **$0\text{ V}$ to $1.8\text{ V}$** in steps of **$0.1\text{ V}$** (x-axis `v-sweep`).
+  * **Outer sweep (`Vin`):** Steps $V_{gs}$ from **$0\text{ V}$ to $1.8\text{ V}$** in increments of **$0.2\text{ V}$** ($0\text{ V}, 0.2\text{ V}, 0.4\text{ V}, 0.6\text{ V}, 0.8\text{ V}, 1.0\text{ V}, 1.2\text{ V}, 1.4\text{ V}, 1.6\text{ V}, 1.8\text{ V}$), generating a family of characteristic curves.
+
+#### 4. Running the Simulation in Ngspice
+1. Launch Ngspice on the netlist from the terminal:
+   ```bash
+   ngspice day1_nfet_idvds_L2_W5.spice
+   ```
+2. Inside the interactive `ngspice` prompt, plot the drain current:
+   ```spice
+   plot -vdd#branch
+   ```
+   *(Note: In SPICE convention, current entering the positive terminal of voltage source `Vdd` is reported as negative; plotting **`-vdd#branch`** flips the sign to display positive drain current $I_d$ flowing from Drain to Source.)*
+
+#### 5. Waveform Observations (`dc1: *model description`)
+* **Cutoff Region ($V_{gs} \leq 0.4\text{ V}$):** For curves below the threshold voltage ($V_t \approx 0.45\text{ V}$), $I_d \approx 0\ \mu\text{A}$ flat along the horizontal axis.
+* **Resistive / Linear Region ($V_{ds} < V_{gs} - V_t$):** At low $V_{ds}$, $I_d$ rises steeply and nearly linearly with $V_{ds}$ for each active $V_{gs}$ curve.
+* **Pinch-Off & Saturation Region ($V_{ds} \geq V_{gs} - V_t$):** Once $V_{ds}$ reaches $V_{gs} - V_t$, each curve bends into saturation and levels off—reaching **$\approx 380\ \mu\text{A}$** at $V_{gs} = 1.8\text{ V}, V_{ds} = 1.8\text{ V}$ (with a slight positive slope due to channel length modulation).
+<img width="1600" height="900" alt="image" src="https://github.com/user-attachments/assets/39f1c98e-c744-43c6-abd3-fec499734f62" />
+
