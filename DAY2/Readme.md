@@ -95,3 +95,103 @@ Define the gate overdrive voltage as **$V_{gt} = V_{gs} - V_t$**:
   * Velocity saturation caps carrier speed at $v_{\text{sat}}$, preventing current from scaling up with $1/L$.
   * Additionally, lower technology nodes use a **lower supply voltage ($V_{dd}$)**, which reduces the available gate overdrive $V_{gt} = (V_{gs} - V_t)$ and further lowers peak drain current.
 <img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/bec5b902-1a8f-4f0f-bf9d-a440db4beb83" />
+---
+
+### 🧪 Day 2 (Part 1) Labs: Observing Velocity Saturation in Short-Channel Sky130 NMOS
+
+#### 1. Objective
+Verify the **velocity saturation effect** experimentally in Ngspice using a minimum-length **Sky130 1.8V NMOS (`sky130_fd_pr__nfet_01v8`)** transistor with **$W = 0.39\ \mu\text{m}$** and **$L = 0.15\ \mu\text{m}$** ($W/L = 2.6$).
+
+---
+
+#### 2. Lab 1 (Lecture 5): Output Characteristics ($I_d$ vs. $V_{ds}$) of Short-Channel NMOS
+
+##### SPICE Netlist
+```spice
+*Model Description
+.param temp=27
+
+*Including sky130 library files
+.lib "sky130_fd_pr/models/sky130.lib.spice" tt
+
+*Netlist Description
+XM1 Vdd n1 0 0 sky130_fd_pr__nfet_01v8 w=0.39 l=0.15
+R1 n1 in 55
+Vdd vdd 0 1.8V
+Vin in 0 1.8V
+
+*simulation commands
+.op
+.dc Vdd 0 1.8 0.1 Vin 0 1.8 0.2
+
+.control
+run
+display
+setplot dc1
+.endc
+
+.end
+```
+
+##### Execution & Plotting
+```bash
+ngspice day2_nfet_idvds_L015_W039.spice.spice
+```
+Inside the Ngspice prompt:
+```spice
+plot -vdd#branch
+```
+
+##### Waveform Observations (`Id` vs. `Vds`)
+* **Linear / Equal Curve Spacing:** Unlike the Day 1 long-channel device ($W = 5\ \mu\text{m},\, L = 2\ \mu\text{m}$), where higher $V_{gs}$ curves spread apart quadratically, the saturation curves here are spaced at **nearly uniform $\approx 40\ \mu\text{A}$ intervals** ($\approx 40\ \mu\text{A}$ at $1.0\text{ V}$, $\approx 79\ \mu\text{A}$ at $1.2\text{ V}$, $\approx 118\ \mu\text{A}$ at $1.4\text{ V}$, $\approx 158\ \mu\text{A}$ at $1.6\text{ V}$, and **$\approx 198\ \mu\text{A}$** at $1.8\text{ V}$).
+* **Lower Peak Current Despite Higher $W/L$:** Even though this short-channel device has a larger aspect ratio ($W/L = 2.6$) than the Day 1 long-channel device ($W/L = 2.5$), its peak current drops from **$\approx 380\ \mu\text{A}$** down to **$\approx 198\ \mu\text{A}$** due to **velocity saturation**.
+
+---
+
+#### 3. Lab 2 (Lecture 6): Transfer Characteristics ($I_d$ vs. $V_{gs}$) of Short-Channel NMOS
+
+##### SPICE Netlist
+```spice
+*Model Description
+.param temp=27
+
+*Including sky130 library files
+.lib "sky130_fd_pr/models/sky130.lib.spice" tt
+
+*Netlist Description
+XM1 Vdd n1 0 0 sky130_fd_pr__nfet_01v8 w=0.39 l=0.15
+R1 n1 in 55
+Vdd vdd 0 1.8V
+Vin in 0 1.8V
+
+*simulation commands
+.op
+.dc Vin 0 1.8 0.1
+
+.control
+run
+display
+setplot dc1
+.endc
+
+.end
+```
+
+##### Execution & Plotting
+```bash
+ngspice day2_nfet_idvds_L015_W039.spice
+```
+Inside the Ngspice prompt:
+```spice
+plot -vdd#branch
+```
+
+##### Waveform Observations (`Id` vs. `Vgs` at $V_{ds} = 1.8\text{ V}$)
+* **Cutoff Region ($V_{gs} < 0.6\text{ V}$):** Drain current remains $\approx 0\ \mu\text{A}$ below the threshold voltage.
+  <img width="1600" height="900" alt="image" src="https://github.com/user-attachments/assets/02a3466e-87ba-4904-aa1e-b50adc424e7b" />
+
+* **Linear $I_d$ vs. $V_{gs}$ Relationship:** Once $V_{gs}$ exceeds $\approx 0.8\text{ V}$ (where $V_{gt} > V_{dsat}$), the plot transitions from a quadratic bend into a **straight line** rising linearly to **$\approx 198\ \mu\text{A}$** at $V_{gs} = 1.8\text{ V}$—directly confirming the short-channel velocity saturation equation:
+  $$I_d = \mu_n C_{ox} \left(\frac{W}{L}\right) \left[ (V_{gs} - V_t)V_{dsat} - \frac{V_{dsat}^2}{2} \right] (1 + \lambda V_{ds}) \propto (V_{gs} - V_t)$$
+<img width="1600" height="900" alt="image" src="https://github.com/user-attachments/assets/5889360b-b25a-4be2-a793-623b83872cc3" />
+
+
