@@ -40,6 +40,7 @@ In Static Timing Analysis (STA), tools calculate cell delay using **2D Non-Linea
     1. *Where does the delay of a cell actually come from?*
     2. *Are the simplified delay models accurate?*
     3. *How do we verify that our Static Timing Analysis (STA) results are correct?*
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/2d6e0dbc-e359-4ba7-9c22-745af5ee2f41" />
 
 ---
 
@@ -57,10 +58,14 @@ An **NMOS** (N-channel Metal-Oxide-Semiconductor) transistor is a **4-terminal d
 
 * **Isolation Region ($\text{SiO}_2$):** Thick oxide regions (STI/LOCOS) flanking the transistor to electrically isolate it from neighboring devices on the wafer.
 
+<img width="543" height="491" alt="image" src="https://github.com/user-attachments/assets/44c5379c-f4a7-40d1-9823-50c55270b044" />
+
 #### 2. Behavior at Zero Gate Bias ($V_{gs} = 0\text{ V}$)
 * When **Drain (`D`), Source (`S`), and Bulk (`B`)** are connected to **GND ($0\text{ V}$)** and **$V_{gs} = 0\text{ V}$**:
   * The **Bulk–Source (`B–S`)** and **Bulk–Drain (`B–D`)** junctions form two back-to-back **p–n junction diodes**.
   * Both junctions are **OFF** (zero-biased), resulting in a **very high resistance** between Source and Drain—no current can flow.
+<img width="847" height="462" alt="image" src="https://github.com/user-attachments/assets/d1ac4123-f339-4d38-af49-dbf1936c4bc3" />
+<img width="847" height="462" alt="image" src="https://github.com/user-attachments/assets/e89e6c4b-fd8d-43b9-a6a2-46c98d7c6ad8" />
 
 ---
 
@@ -85,3 +90,4 @@ An **NMOS** (N-channel Metal-Oxide-Semiconductor) transistor is a **4-terminal d
   * Applying a positive potential to the Source relative to the Bulk introduces an **additional reverse bias** across the Source–Bulk (`S–B`) p–n junction.
   * As a result, the **depletion layer width increases near the Source terminal**, requiring a higher gate voltage ($V_{gs}$) to achieve strong inversion—which effectively **increases the threshold voltage ($V_t$)**.
 
+<img width="1853" height="753" alt="image" src="https://github.com/user-attachments/assets/e5ba87c7-ed2c-45be-91c4-843d4bad4172" />
