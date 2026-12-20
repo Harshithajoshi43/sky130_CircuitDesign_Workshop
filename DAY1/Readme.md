@@ -257,6 +257,8 @@ $$I_d = k_n \big[ 0.0275 - 0.00125 \big] = 0.02625\,k_n$$
 #### 1. Channel Voltage ($V_{gs} - V_{ds}$) Sweep Analysis
 Keeping **$V_{gs} = 1\text{ V}$** and **$V_t = 0.45\text{ V}$** constant while sweeping **$V_{ds}$** from $0.05\text{ V}$ to $0.95\text{ V}$ shows how the local gate-to-channel voltage at the drain end ($V_{gd} = V_{gs} - V_{ds}$) drops below $V_t$:
 
+<img width="554" height="459" alt="image" src="https://github.com/user-attachments/assets/7ea6c276-5a08-4299-86d5-004bc5cc49fd" />
+
 | $V_{gs}$ (V) | $V_{ds}$ (V) | Drain-End Channel Voltage ($V_{gs} - V_{ds}$) | Comparison with $V_t$ ($0.45\text{ V}$) | Channel State Near Drain |
 | :---: | :---: | :---: | :---: | :--- |
 | $1$ | $0.05$ | $0.95\text{ V}$ | $> V_t$ | Continuous conducting channel (Resistive region) |
@@ -297,3 +299,77 @@ $$I_d = \frac{k_n}{2} (V_{gs} - V_t)^2 = \frac{k_n'}{2} \left(\frac{W}{L}\right)
   Where **$\lambda$** is the **channel length modulation parameter** (Unit: $\text{V}^{-1}$).
 
 
+---
+
+### 📌 Part 3: Introduction to SPICE
+
+---
+
+### 🔹 Lecture 1: Basic SPICE Setup
+
+#### 1. How Device Physics Maps to SPICE Simulation
+To simulate an NMOS transistor and generate its \(I_d\) vs. \(V_{ds}\) characteristics across different \(V_{gs}\) values, a SPICE simulator takes two core inputs:
+1. **SPICE Model Parameters (Technology File):** Foundry-provided files containing physical constants and empirical fitting parameters extracted from the analytical device equations:
+   * **Threshold Voltage & Body Effect:** \(V_{t0}\), γ, \(\Phi_f\)
+   * **Linear & Saturation Current:** \(k_n'\) (\(\mu_n C_{ox}\)), channel length modulation parameter (λ)
+2. **SPICE Netlist:** A text-based description of the circuit schematic—defining device dimensions (W, L), terminal connections, passive elements (like gate resistor `R1`), and DC voltage sources (`Vin`, `Vdd`, `Vss`).
+
+#### 2. Simulation Flow
+```text
+[ SPICE Model Parameters (Vto, γ, kn', λ, etc.) ]  +  [ SPICE Netlist (Circuit Schematic & W/L) ]
+                                            │
+                                            ▼
+                                 [   SPICE Software   ]
+                                            │
+                                            ▼
+                      [ Output Waveforms: Id vs. Vds for Vgs1..VgsN ]
+```
+
+---
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/a3ba71c2-e7e6-43d1-80e8-27eadd2dc801" />
+
+### 🔹 Lecture 2: Circuit Description in SPICE Syntax
+
+#### 1. Complete SPICE Netlist for the NMOS Testbench
+```spice
+M1 vdd n1 0 0 nmos W=1.8u L=1.2u
+R1 in n1 55
+Vdd vdd 0 2.5
+Vin in 0 2.5
+```
+*(Paired with the **Technology File** containing the `nmos` device model parameters.)*
+
+#### 2. Line-by-Line Syntax Breakdown
+
+* **MOSFET Instantiation (`MXX = MOSFETXX`):**
+  ```spice
+  M1 vdd n1 0 0 nmos W=1.8u L=1.2u
+  ```
+
+  | Token | Meaning in SPICE Syntax | Connection / Value in Circuit |
+  | :--- | :--- | :--- |
+  | **`M1`** | `MXX = MOSFETXX` (`M` prefix denotes a MOSFET instance) | Transistor instance `1` |
+  | **`vdd`** | **Drain** terminal node | Connected to node `vdd` |
+  | **`n1`** | **Gate** terminal node | Connected to node `n1` |
+  | **`0`** | **Source** terminal node | Connected to reference ground (`0` / `Vss`) |
+  | **`0`** | **Substrate / Bulk** terminal node | Connected to reference ground (`0` / `Vss`) |
+  | **`nmos`** | **MOSFET name in Technology file** | Links to the `nmos` model definition |
+  | **`W=1.8u`** | **Width of GATE** ($W$) | $1.8\ \mu\text{m}$ |
+  | **`L=1.2u`** | **Length of GATE** ($L$) | $1.2\ \mu\text{m}$ |
+
+* **Resistor Instantiation (`RXX = ResistorXX`):**
+  ```spice
+  R1 in n1 55
+  ```
+  * **`R1`:** Resistor instance `1` (`R` prefix denotes a resistor).
+  * **`in n1`:** Connected between node **`in`** and node **`n1`**.
+  * **`55`:** Resistance value of **$55\ \Omega$**.
+
+* **DC Voltage Sources (`VXX = VoltageSourceXX`):**
+  ```spice
+  Vdd vdd 0 2.5
+  Vin in 0 2.5
+  ```
+  * **`Vdd vdd 0 2.5`:** DC voltage source named `Vdd` with positive terminal at **`vdd`**, negative terminal at ground (**`0`** / `Vss`), and value **$2.5\text{ V}$**.
+  * **`Vin in 0 2.5`:** DC voltage source named `Vin` with positive terminal at **`in`**, negative terminal at ground (**`0`** / `Vss`), and value **$2.5\text{ V}$**.
+<img width="1291" height="484" alt="image" src="https://github.com/user-attachments/assets/5a4c4c28-0444-4573-b0b1-9c7756429779" />
