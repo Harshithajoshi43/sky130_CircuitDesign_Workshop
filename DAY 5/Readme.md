@@ -129,3 +129,159 @@ plot dc1.out vs in dc2.out vs in dc3.out vs in dc4.out vs in dc5.out vs in dc6.o
 #### 5. Key Takeaways
 * **Gain Increases as $V_{dd}$ Scales Down:** Lowering $V_{dd}$ from $1.8\text{ V}$ to $0.8\text{ V}$ sharpens the VTC transition slope and boosts small-signal voltage gain ($7.42 \to 18.29$) because smaller $V_{ds}$ reduces channel length modulation and increases transistor output resistance ($r_o$).
 * **Switching Threshold Shift:** As $V_{dd}$ scales down from $1.8\text{ V}$ to $0.8\text{ V}$, $V_M$ tracks $V_{dd}/2$ closely ($0.88\text{ V} \to 0.79\text{ V} \to 0.69\text{ V} \to 0.61\text{ V} \to 0.53\text{ V} \to 0.45\text{ V}$).
+
+---
+
+### Part 2: Static Behavior Evaluation — Device Variation
+
+---
+
+### 🔹 Lecture 1: Sources of Variation — Etching & Lithography Effects ($W$ and $L$)
+
+#### 1. From Single Inverter Layout to an Inverter Chain
+* In a standard CMOS inverter stick diagram / layout:
+  * **Vertical red strip (`Poly`):** Forms the shared **Poly Gate** crossing both diffusion regions.
+  * **Top horizontal diffusion (`P Diff`):** Forms the **PMOS** connected to the $V_{dd}$ rail.
+  * **Bottom horizontal diffusion (`N Diff`):** Forms the **NMOS** connected to the $V_{ss}$ rail.
+  * The overlap of **Poly** over **Diffusion** defines the transistor's **Channel Length ($L$)** (width of the poly strip) and **Channel Width ($W$)** (width of the diffusion region).
+* In real VLSI circuits (such as a multi-stage **inverter chain** between a Launch Flip-Flop `FF` and a Capture Flip-Flop `FF`), multiple inverters are placed side-by-side in a dense array.
+
+<img width="1227" height="435" alt="image" src="https://github.com/user-attachments/assets/2ad2311e-f511-4207-a828-f5241e47c5bf" />
+
+#### 2. Ideal Mask vs. Actual Fabricated Mask (Etching & Proximity Effects)
+* **Boundary vs. Interior Gates:** Gates located in the **middle** of an inverter chain have identical neighboring structures on both sides, whereas gates at the **outer edges** experience an asymmetric local environment.
+* **Non-Uniform Etching & Lithography:** Because of variations in surrounding pattern density during photolithography and chemical etching:
+  * **Ideal Mask:** Produces sharp, perfectly rectangular poly and diffusion edges with exact drawn dimensions $W$ and $L$.
+  * **Actual Mask:** Produces rough, uneven edges where both **effective channel width ($W$)** and **effective channel length ($L$)** deviate from their nominal drawn values across different instances on the same die.
+
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/ad854e5c-d4ee-4c71-9db5-1a8257f3f763" />
+
+#### 3. Impact on Drain Current ($I_d$) and Circuit Timing
+* Looking at the MOSFET drain current equation:
+  $$I_d = \mu C_{ox} \left(\frac{W}{L}\right) \left[ (V_{gs} - V_t)V_{ds} - \frac{V_{ds}^2}{2} \right]$$
+* Any process-induced variation in **$W$** or **$L$** directly alters the **$\left(\frac{W}{L}\right)$** aspect ratio, causing **drain current ($I_d$)**—and therefore **cell propagation delay** and **switching threshold ($V_M$)**—to vary from gate to gate across the chip.
+<img width="1434" height="729" alt="image" src="https://github.com/user-attachments/assets/f7d5a3d0-0a0e-4ef2-9226-387606326334" />
+---
+
+### 🔹 Lecture 2: Sources of Variation — Gate Oxide Thickness ($t_{ox}$)
+
+#### 1. Ideal Oxidation Process vs. Actual Oxidation Process
+* Beneath the poly-silicon/metal gate lies a thin insulating layer of **gate oxide ($\text{SiO}_2$)** of thickness **$t_{ox}$** separating the gate from the P-substrate channel.
+* **Ideal Oxidation Process:** Grows a perfectly uniform oxide layer of constant thickness $t_{ox}$ across every transistor on the wafer.
+* **Actual Oxidation Process:** Thermal and chemical oxidation across a large silicon wafer introduces microscopic surface unevenness, causing **$t_{ox}$ to vary** from transistor to transistor.
+
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/bfa9373b-73b0-4a2a-abec-68273147b408" />
+
+#### 2. Impact of $t_{ox}$ Variation on Drain Current ($I_d$)
+* Recall that the gate oxide capacitance per unit area is inversely proportional to oxide thickness:
+  $$C_{ox} = \frac{\varepsilon_{ox}}{t_{ox}}$$
+* Substituting $C_{ox} = \frac{\varepsilon_{ox}}{t_{ox}}$ into the drain current equation highlights the direct sensitivity to $t_{ox}$:
+  $$I_d = \mu \frac{\varepsilon_{ox}}{t_{ox}} \left(\frac{W}{L}\right) \left[ (V_{gs} - V_t)V_{ds} - \frac{V_{ds}^2}{2} \right]$$
+* **Key Takeaway:** Variations in **$t_{ox}$** directly alter **$C_{ox}$** (as well as threshold voltage $V_t$), changing the transistor's **drain current ($I_d$)**, **ON-resistance**, and **VTC switching characteristics** across process corners.
+
+  ---
+
+### 🔹 Lecture 3: Smart SPICE Sweep Across Device Strength Corners
+
+#### 1. Simulating Extreme Device Variations (`dc1` through `dc5`)
+To observe how process-induced variations in transistor width ($W$) and oxide thickness ($t_{ox}$) affect static inverter behavior, we sweep the device sizes in Smart SPICE across five discrete steps (`dc1.out` to `dc5.out`) at $V_{dd} = 2.5\text{ V}$—transitioning from a **Strong PMOS – Weak NMOS** configuration to a **Weak PMOS – Strong NMOS** configuration:
+
+* **PMOS Width ($W_p$):** Swept downward from **$1.875\ \mu\text{m} \to 0.375\ \mu\text{m}$**
+* **NMOS Width ($W_n$):** Swept upward from **$0.375\ \mu\text{m} \to 1.875\ \mu\text{m}$**
+
+| Curve | Configuration Corner | $W_p$ ($\mu\text{m}$) | $W_n$ ($\mu\text{m}$) | Switching Threshold ($V_M$) | VTC Curve Position |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| **`dc1.out`** (Green) | **Strong PMOS – Weak NMOS** (`SF` / Slow-N Fast-P) | $1.875$ | $0.375$ | **$\approx 1.38\text{ V}$** ($> V_{dd}/2$) | Shifted furthest to the **right** |
+| **`dc2.out`** (Red) | Moderately Strong PMOS | Intermediate | Intermediate | $\approx 1.18\text{ V}$ | Right of center |
+| **`dc3.out`** (Blue) | Balanced / Nominal (`TT`) | Intermediate | Intermediate | $\approx 1.02\text{ V}$ | Near center |
+| **`dc4.out`** (Yellow) | Moderately Strong NMOS | Intermediate | Intermediate | $\approx 0.88\text{ V}$ | Left of center |
+| **`dc5.out`** (Pink) | **Weak PMOS – Strong NMOS** (`FS` / Fast-N Slow-P) | $0.375$ | $1.875$ | **$\approx 0.76\text{ V}$** ($< V_{dd}/2$) | Shifted furthest to the **left** |
+
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/b5b1e293-e29c-416d-9299-c5064b0a8350" />
+
+---
+
+### 🔹 Lecture 4: Conclusion — Impact of Device Variation on $V_M$, $NM_H$, and $NM_L$
+
+Plotting the unity-gain line ($V_{\text{out}} = V_{\text{in}}$) and marking the $\text{Slope} = -1$ knee points across all five curves (`dc1.out` to `dc5.out`) highlights three critical robustness effects caused by device variation:
+
+1. **Large Shift in Switching Threshold ($V_M$):**
+   * Moving from **Strong PMOS – Weak NMOS (`dc1.out`)** to **Weak PMOS – Strong NMOS (`dc5.out`)** shifts the VTC curve dramatically to the left, dropping $V_M$ from **$\approx 1.38\text{ V}$ down to $\approx 0.76\text{ V}$** (a **$\Delta V_M \approx 0.62\text{ V}$** spread across corners).
+2. **Variation in Noise Margin High ($NM_H$):**
+   * In the **Strong PMOS – Weak NMOS (`dc1.out`)** corner, the upper unity-gain knee ($V_{OH}$) drops lower and $V_{IH}$ shifts right, compressing **$NM_H$** compared to the Weak PMOS – Strong NMOS (`dc5.out`) corner.
+3. **Variation in Noise Margin Low ($NM_L$):**
+   * Conversely, in the **Weak PMOS – Strong NMOS (`dc5.out`)** corner, $V_{IL}$ shifts far to the left ($\approx 0.65\text{ V}$), significantly shrinking **$NM_L$** compared to the Strong PMOS – Weak NMOS (`dc1.out`) corner ($V_{IL} \approx 1.25\text{ V}$).
+4. **Core VLSI Sign-Off Takeaway:**
+   * A CMOS gate cannot be validated only at the nominal Typical-Typical (`TT`) corner—designers must verify static noise margins ($NM_H$, $NM_L$) and timing across **Fast/Slow process corners** (`FF`, `SS`, `SF`, `FS`) to guarantee reliable operation under manufacturing variations.
+
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/8be2a8ad-215f-45c1-b274-93848605af44" />
+
+---
+
+### Day 5 (Part 2) Lab: Measuring Sky130 CMOS Inverter Switching Threshold ($V_M$)
+
+#### 1. Objective
+Simulate the Voltage Transfer Characteristic (VTC) of a **Sky130 CMOS Inverter** ($W_p = 7\ \mu\text{m},\, W_n = 0.42\ \mu\text{m},\, L = 0.15\ \mu\text{m}$ at $V_{dd} = 1.8\text{ V}$) in Ngspice and determine its exact **switching threshold ($V_M$)** where $V_{\text{out}} = V_{\text{in}}$.
+
+#### 2. SPICE Netlist
+```spice
+*Model Description
+.param temp=27
+
+*Including sky130 library files
+.lib "sky130_fd_pr/models/sky130.lib.spice" tt
+
+*Netlist Description
+XM1 out in vdd vdd sky130_fd_pr__pfet_01v8 w=7 l=0.15
+XM2 out in 0 0 sky130_fd_pr__nfet_01v8 w=0.42 l=0.15
+
+Cload out 0 50fF
+
+Vdd vdd 0 1.8V
+Vin in 0 1.8V
+
+*simulation commands
+.op
+.dc Vin 0 1.8 0.01
+
+.control
+run
+setplot dc1
+display
+.endc
+
+.end
+```
+
+#### 3. Execution & Plotting
+1. Run the simulation in Ngspice:
+   ```bash
+   ngspice <filename>.spice
+   ```
+2. Inside the interactive `ngspice` prompt, plot the VTC curve (and optionally the unity-gain line `in` to spot the intersection directly):
+   ```spice
+   plot out in vs in
+ 
+   ```
+
+<img width="1726" height="1036" alt="image" src="https://github.com/user-attachments/assets/fe60cfad-4fcb-4af9-a2c0-2687f2faea50" />
+
+3. Zoom into the transition region around $850\text{ mV} \text{ to } 900\text{ mV}$ to read where $V_{\text{out}} = V_{\text{in}}$.
+
+#### 4. Switching Threshold ($V_M$) Measurement & Calculation
+From the zoomed-in VTC waveform around the switching region:
+* **At $V_{\text{in}} = 870.0\text{ mV}$ ($0.870\text{ V}$):** $V_{\text{out}} = 0.950\text{ V}$ ($V_{\text{out}} > V_{\text{in}}$)
+* **At $V_{\text{in}} = 880.0\text{ mV}$ ($0.880\text{ V}$):** $V_{\text{out}} = 0.845\text{ V}$ ($V_{\text{out}} < V_{\text{in}}$)
+
+Interpolating the intersection where $V_{\text{out}} = V_{\text{in}} = V_M$:
+* **Slope across the $870\text{ mV} \to 880\text{ mV}$ segment:**
+  $$m = \frac{0.845 - 0.950}{0.880 - 0.870} = -10.5$$
+* **Switching Threshold ($V_M$):**
+  $$V_M \approx \mathbf{0.877\text{ V}}\ (\mathbf{877\text{ mV}})$$
+
+<img width="1726" height="1036" alt="image" src="https://github.com/user-attachments/assets/b1f70426-1b4f-47d5-8459-ce2c7d28c414" />
+
+#### 5. Key Observations
+* **Close to Ideal Half-$V_{dd}$ ($0.9\text{ V}$):** Because the PMOS is sized significantly wider than the NMOS ($W_p / W_n = 7 / 0.42 \approx 16.67$), the stronger PMOS pull-up shifts $V_M$ right near $V_{dd}/2$ ($\mathbf{0.877\text{ V}}$ vs. $0.900\text{ V}$).
+* **Steep Transition Gain:** The transition slope of $|A_v| \approx 10.5$ around $V_M$ produces a crisp, narrow switching window between Logic `1` ($1.8\text{ V}$) and Logic `0` ($0\text{ V}$).
+
