@@ -134,7 +134,13 @@ display
    ```
 3. Right-click at the two knee points on the VTC curve where the slope equals $-1$ ($\frac{dV_{\text{out}}}{dV_{\text{in}}} = -1$) to read $(V_{IL}, V_{OH})$ and $(V_{IH}, V_{OL})$.
 
-#### 4. Measured Cursor Coordinates & Noise Margin Calculations
+#### 4. Waveform Observations
+* **Symmetric & Robust Margins:** Because $W_p = 1\ \mu\text{m}$ ($\approx 2.78 \times W_n$), the switching threshold sits right near $V_{dd}/2 = 0.9\text{ V}$, yielding well-balanced noise margins ($NM_H \approx 0.72\text{ V}$ and $NM_L \approx 0.67\text{ V}$, both around $37\%–40\%$ of $V_{dd}$).
+* **Undefined Region:** Only a narrow transition window of $V_{IH} - V_{IL} = 0.9846\text{ V} - 0.7714\text{ V} \approx \mathbf{0.213\text{ V}}$ lies in the undefined logic band.
+
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/98518a76-22a7-4d6b-bd12-01c0bfa35e4a" />
+
+#### 5. Measured Cursor Coordinates & Noise Margin Calculations
 
 | Critical Point on VTC | Ngspice Cursor Readout (`x0`, `y0`) | Parameter Value |
 | :--- | :--- | :--- |
@@ -147,8 +153,3 @@ display
 * **2. Noise Margin Low ($NM_L$):**
   $$NM_L = V_{IL} - V_{OL} = 0.771429\text{ V} - 0.0979592\text{ V} = \mathbf{0.6735\text{ V}}\ (673.5\text{ mV})$$
 
-#### 5. Waveform Observations
-* **Symmetric & Robust Margins:** Because $W_p = 1\ \mu\text{m}$ ($\approx 2.78 \times W_n$), the switching threshold sits right near $V_{dd}/2 = 0.9\text{ V}$, yielding well-balanced noise margins ($NM_H \approx 0.72\text{ V}$ and $NM_L \approx 0.67\text{ V}$, both around $37\%–40\%$ of $V_{dd}$).
-* **Undefined Region:** Only a narrow transition window of $V_{IH} - V_{IL} = 0.9846\text{ V} - 0.7714\text{ V} \approx \mathbf{0.213\text{ V}}$ lies in the undefined logic band.
-
-<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/98518a76-22a7-4d6b-bd12-01c0bfa35e4a" />
